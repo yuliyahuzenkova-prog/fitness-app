@@ -22529,7 +22529,8 @@ $("#app").addEventListener("click", async (e) => {
     }
     const allDone = s.exercises.every((e) => e.skip || e.sets.every((y) => y.done));
     updateSessProg();
-    if (x.done && !allDone && ex.type !== "bike") startRest(ex.rest ?? 90, nextSetLabel(s)); // (a ride goes straight on to its next part) else if (!x.done || allDone) stopRest();
+    if (x.done && !allDone && ex.type !== "bike") startRest(ex.rest ?? 90, nextSetLabel(s));
+    if (x.done && ex.sets.every((y) => y.done) && (ex.feel || isCardio(ex))) { exOpenMap(s)[b.dataset.ex] = false; setTimeout(render, 700); } // (v519: rated first, then the last set ticked — the card folds as it does when the rating comes last; a tick doesn't re-render, so it stayed open) // (a ride goes straight on to its next part) else if (!x.done || allDone) stopRest();
   }
   if (a === "setmenu") { const k = `${b.dataset.ex}-${b.dataset.set}`; S.setMenu = S.setMenu === k ? null : k; render(); $(`#setmenu-${k} button`)?.focus(); }
   if (a === "setwarm") { const x = s.exercises[b.dataset.ex].sets[+b.dataset.set]; x.warm = !x.warm; if (x.warm) delete x.rpe; lsSet("liftbook-draft", s); render(); }
