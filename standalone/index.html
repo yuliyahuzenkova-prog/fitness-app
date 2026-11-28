@@ -2270,7 +2270,7 @@ function viewSession() {
     if (e.skip) return `<section class="card excard closed skipped" data-ex="${i}"><div class="exhead">
         <span class="exskip">${icon("x")}</span><span class="exhname">${esc(e.name)}<span class="exwhy"><span>Skipped</span>${e.skip.reason ? ` · <span>${skipLabel(e.skip.reason)}</span>` : ""}</span></span>
         <button type="button" class="btn ghost small" data-act="skipundo" data-ex="${i}">Undo</button></div></section>`;
-    if (done && (e.feel || isCardio(e)) && !opened[i]) { // finished and rated: one row, so the next exercise comes up
+    if (done && (e.feel || isCardio(e) || e.cool) && !opened[i]) { // finished and rated: one row, so the next exercise comes up
       const work = e.sets.filter((y) => !y.warm);
       return `<section class="card excard closed" data-ex="${i}"><button type="button" class="exhead" data-act="exopen" data-ex="${i}" aria-expanded="false">
         <span class="exok">${icon("check")}</span><span class="exhname">${esc(e.name)}</span><span class="exsum num" data-notr>${setGroups({ ...e, unit: s.unit, sets: work.length ? work : e.sets }).join(", ")}</span>${icon("chev")}</button></section>`;
@@ -2278,7 +2278,7 @@ function viewSession() {
     return `<section class="card excard${i === prog.cur ? " cur" : ""}${done ? " isdone" : ""}" data-ex="${i}">
       <div class="row spread" style="align-items:flex-start;flex-wrap:nowrap"><h3>${exBtn(e.name)} <span class="muted num" style="font-family:var(--body);font-size:var(--fs-15);font-weight:600">${e.type === "bike" ? esc(e.targetText || "") : `${count} × ${esc(e.targetText || e.target + (e.type === "time" ? " s" : ""))}`}</span>${sideTag(e)}</h3>
         <div class="row" style="gap:6px;flex-wrap:nowrap;flex:none">${e.slot ? `<button class="btn ghost small" data-act="swapopen" data-ex="${i}">${S.swapOpen === i ? "Close" : "Swap"}</button>` : ""}
-        ${done && (e.feel || isCardio(e)) && opened[i] ? `<button type="button" class="iconbtn exfold" data-act="exclose" data-ex="${i}" aria-label="Collapse" aria-expanded="true">${icon("chev")}</button>` : ""}</div></div>
+        ${done && (e.feel || isCardio(e) || e.cool) && opened[i] ? `<button type="button" class="iconbtn exfold" data-act="exclose" data-ex="${i}" aria-label="Collapse" aria-expanded="true">${icon("chev")}</button>` : ""}</div></div>
       ${alts.length ? `<div class="daypick"><span class="label">Swap for (the app remembers your choice)</span><div class="chips">${alts.map((x) => `<button type="button" class="chipbtn small" data-act="swap" data-ex="${i}" data-name="${esc(x[0])}">${esc(x[0])}</button>`).join("")}</div></div>` : ""}
       ${muscleTags(e.name, 4)}
       <div class="exrow">${animSvg(e.name)}<div class="excue">${e.cue ? `<p class="cue">${esc(e.cue)}</p>` : ""}<button type="button" class="linkbtn" data-act="guide" data-name="${esc(e.name)}">Full directions →</button></div></div>
@@ -22567,7 +22567,7 @@ $("#app").addEventListener("click", async (e) => {
     const allDone = s.exercises.every((e) => e.skip || e.sets.every((y) => y.done));
     updateSessProg();
     if (x.done && !allDone && ex.type !== "bike") startRest(ex.rest ?? 90, nextSetLabel(s));
-    if (x.done && ex.sets.every((y) => y.done) && (ex.feel || isCardio(ex))) { exOpenMap(s)[b.dataset.ex] = false; setTimeout(render, 700); } // (v519: rated first, then the last set ticked — the card folds as it does when the rating comes last; a tick doesn't re-render, so it stayed open) // (a ride goes straight on to its next part) else if (!x.done || allDone) stopRest();
+    if (x.done && ex.sets.every((y) => y.done) && (ex.feel || isCardio(ex) || ex.cool)) { exOpenMap(s)[b.dataset.ex] = false; setTimeout(render, 700); } // (v519: rated first, then the last set ticked — the card folds as it does when the rating comes last; a tick doesn't re-render, so it stayed open) // (a ride goes straight on to its next part) else if (!x.done || allDone) stopRest();
   }
   if (a === "setmenu") { const k = `${b.dataset.ex}-${b.dataset.set}`; S.setMenu = S.setMenu === k ? null : k; render(); $(`#setmenu-${k} button`)?.focus(); }
   if (a === "setwarm") { const x = s.exercises[b.dataset.ex].sets[+b.dataset.set]; x.warm = !x.warm; if (x.warm) delete x.rpe; lsSet("liftbook-draft", s); render(); }
