@@ -17479,9 +17479,9 @@ curl_db: { yaw: -40, palmUp: true, A: pose({ u: 0, f: 0, props: [{ db: "wrist" }
     return { yaw: 35, noKneel: true, plantAll: true, plantPole: [200, 1.5, 1, 0, 1], A: keys[0], B: keys[2], keys }; })(),
   // (v410: moves, so the reach shows — sit tall, hands by the knees, then 3 s reaching to the ankles, 3 s hold, back; was a still
   // pose with the hands in the air past the toes)
-  seated_ham: { yaw: -30, noKneel: true, kneeSketch: true, hz: 4, tm: { down: 3, pause: 3 }, period: 7600,
+  seated_ham: { yaw: -30, noKneel: true, kneeSketch: true, hz: 10, /* (v522: the hands over the legs, not between them — at 4 they pressed into the insides of the shins) */ tm: { down: 3, pause: 3 }, period: 7600,
     A: { anchor: "hip", at: [80, 132], t: 8, c: 0, a: 90, b: 86, fd: 70, u: 28, f: 52 }, /* (v520: palms resting on the thighs, not pressed into them) */
-    B: { anchor: "hip", at: [80, 132], t: 44, c: 8, a: 90, b: 86, fd: 70, u: 64, f: 60 } }, /* (v518: a deeper reach, hands out to the feet — at t 33 the move hardly showed) */
+    B: { anchor: "hip", at: [80, 132], t: 34, c: 6, a: 90, b: 86, fd: 70, u: 50, f: 80 } }, /* (v522: the hands come to the feet from above and outside, elbows soft — leaning further, the model's shorter legs put the hands into the feet) */ /* (v518: a deeper reach, hands out to the feet — at t 33 the move hardly showed) */
   knees_chest: { yaw: -30, noKneel: true, shinHug: .3, hz: -20, fz: 14, tm: { up: 2.5, down: 2.5, pause: 4 }, period: 9400, // (v410: the palms hold the shins, knees apart under the hands, elbows bending the right way — the hands were up in the air)
     A: { anchor: "hip", at: [105, 133], t: -90, a: 188, b: 58, fd: 20, u: 118, f: 150 },
     B: { anchor: "hip", at: [105, 133], t: -90, a: 226, b: 90, fd: 20, u: 100, f: 182 } }, /* (v520: thighs upright to start, then hugged right in; the hands follow the model's own shins — shinHug) */ /* (v518: the hands on the shins pull the knees in toward the chest, then ease off — A and B were the same pose, so nothing moved) */
