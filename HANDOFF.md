@@ -5,7 +5,7 @@
 «Розпакуй архів, прочитай HANDOFF.md і продовжуй роботу над застосунком Relief».
 
 ## Де що лежить
-- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v524.
+- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v525.
   Новий чат може прочитати його через Artifact `read` з цим URL і далі оновлювати той самий URL (publish з `url`).
 - Сайт: better-fit-you.netlify.app — туди вручну завантажується `standalone/index.html`.
 - `liftbook.html` — весь застосунок в одному файлі (HTML + JS, three.js 3D-фігури, переклади).
@@ -381,3 +381,6 @@ Bird dog (плавні стопи), тяги під столом (хват, п'�
   - середній кадр у вправах з `tm.pause ≥ 3` (усі вони на час: `seated_ham`, `knees_chest`, `ham_stretch`, `dead_bug_hold`, `uback_stretch`) показує «Hold · Until the timer ends».
   Короткі паузи силових (<3 с) рахуються як і раніше.
 - Новий ключ «Until the timer ends» (keys.js, uk4.js «До кінця таймера», tr-27.js для es/de/fr/pt/pl), потім `build-i18n.py`.
+
+### v525 — розтяжка литки біля стіни: має рух
+- `calf_stretch`: A t 4 (людина стоїть рівно, руки прямі на стіні), B t 24 / a 30 / b −26 (нахил до стіни, переднє коліно вперед, лікті згинаються). Задня нога пряма: a2=b2 (−32.5 → −34), п'ята на підлозі. Мітки ["Lean in", "Return slowly"] (обидва ключі вже були), `tm` up 2.5 / pause 4 / down 2.5, `period` 9400. Крок «Тримай» показує «До кінця таймера». collide, smooth, skinall3 і selfhit чисто.
