@@ -2200,7 +2200,7 @@ function restRows() {
   return rows.sort((a, b) => (a.resting !== b.resting ? (a.resting ? -1 : 1) : a.resting ? a.rec - b.rec : a.stale - b.stale));
 }
 function restLine(x) {
-  return x.resting ? `${scanL("Recovering", "Відновлюється")} · ~${Math.ceil(x.o.left)} ${scanL("h", "год")}` : x.stale ? scanL("Not trained lately", "Давно не тренувався") : scanL("Ready to train", "Готовий до роботи");
+  return x.resting ? `${x.rec}% · ${scanL("", "ще ")}~${Math.ceil(x.o.left)} ${scanL("h left", "год")}` : x.stale ? scanL("Not trained lately", "Давно не тренувався") : scanL("Ready to train", "Готовий до роботи");
 }
 function viewBody() {
   const st = bodyState(), lvl = Math.round(st.relief * 100);
@@ -2214,7 +2214,7 @@ function viewBody() {
       <span class="rbar" aria-hidden="true"><i class="${x.resting ? "hot" : x.stale ? "stale" : ""}" style="width:${x.rec}%"></i></span></button>`).join("");
   return `${exampleBanner(!S.workouts.length)}${stage}
   ${stage ? `<p class="hint center">Tap a muscle on the figure to see it</p>` : ""}
-  <section class="card restcard"><div class="row spread"><h3>Recovery</h3><span class="hint">Glowing = still recovering</span></div><div class="rowlist">${rows}</div></section>`;
+  <section class="card restcard"><div class="row spread"><h3>Recovery</h3><span class="hint" data-notr>${scanL("% recovered · time left", "% відновлення · скільки ще")}</span></div><div class="rowlist">${rows}</div></section>`;
 }
 function muscleSheetHtml(m) {
   const r = muscleRest()[m] || { left: 0, need: 0, last: null }, x = restRows().find((y) => y.m === m);
