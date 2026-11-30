@@ -1134,8 +1134,17 @@ function streakWeeks(list) {
 function startSession(day) {
   const r = ROUTINES[S.routine];
   S.session = { routine: S.routine, day, unit: S.unit, startedAt: new Date().toISOString(),
-    exercises: r.days[day].map((e) => { const sg = suggest(e); return { ...e, slot: ROUTINE_SLOTS[e.name], rest: S.routine === "barbell" ? 150 : 75, count: e.sets, sets: [...warmRows(e.name), ...Array.from({ length: e.sets }, () => ({ w: sg.w === "" ? "" : fmt(sg.w), r: String(e.target), done: false }))] }; }) };
+    exercises: r.days[day].map((e0) => { const e = { ...e0, sets: Math.max(1, e0.sets + extraSets(e0.name)) }, sg = suggest(e); return { ...e, slot: ROUTINE_SLOTS[e.name], rest: S.routine === "barbell" ? 150 : 75, count: e.sets, sets: [...warmRows(e.name), ...Array.from({ length: e.sets }, () => ({ w: sg.w === "" ? "" : fmt(sg.w), r: String(e.target), done: false }))] }; }) };
   lsSet("liftbook-draft", S.session); render(); scrollTo(0, 0);
+}
+// (v528) sets added to or taken off an exercise in a workout are remembered for it: the next workout starts it with that many working sets
+const extraSets = (name) => ((S.planState && S.planState.extraSets) || {})[name] || 0;
+async function rememberSets(ex, d) {
+  if (!ex || ex.type === "bike" || ex.cool) return;
+  const work = ex.sets.filter((x) => !x.warm).length, base = Math.max(1, work - extraSets(ex.name) - d), m = { ...((S.planState && S.planState.extraSets) || {}) };
+  const nx = work - base; if (nx) m[ex.name] = nx; else delete m[ex.name];
+  S.planState = { ...(S.planState || {}), extraSets: m };
+  try { await store.setPlan(S.planState); toast(`Saved: next time ${work} sets`); } catch (err) { toast(saveError(err)); }
 }
 // Swapping an exercise in the running workout; persist: the plan uses the new one from now on
 async function swapExercise(s, i, newName, persist) {
@@ -3482,7 +3491,7 @@ function startPlanSession(key) {
   S.session = { routine: "plan", day: key, title: w.title, unit: S.unit, startedAt: new Date().toISOString(),
     sub: `Phase ${pos.phase + 1} · Week ${pos.wip + 1}${deload ? " (lighter week)" : tough ? " (lighter: your last 2 workouts felt too hard)" : fromCi ? " (lighter: from your check-in)" : ""} · ${mode === "gym" ? "Gym" : "Home"}`,
     exercises: w.ex[mode].map((e) => {
-      const count = light ? Math.max(1, e.sets - 1) : e.sets, sg = suggest({ ...e, sets: count });
+      const own = Math.max(1, e.sets + (e.cool ? 0 : extraSets(e.name))), count = light ? Math.max(1, own - 1) : own, sg = suggest({ ...e, sets: count }); /* (v528: plus any sets you added to it before) */
       if (e.type === "bike") return { ...e, ...bikeSession(e) };
       return { ...e, count, rest: e.cool ? 10 : e.prehab ? 30 : e.type === "min" ? 0 : e.slot && e.slot.startsWith("core") ? 45 : rest, sets: [...warmRows(e.name), ...Array.from({ length: count }, () => ({ w: sg.w === "" ? "" : fmt(sg.w), r: String(e.target), done: false }))] };
     }) };
@@ -6500,6 +6509,7 @@ UK_RX.push(
   [/^([\d.]+) × body weight$/, (m) => `${m[1].replace(".", ",")} × власна вага`], [/^(\d+)% of usual$/, (m) => `${m[1]}% від звичного`],
   [/^Last 7 days: (\d+) sets · usual: (\d+) a week$/, (m) => `Останні 7 днів: ${m[1]} ${ukPl(+m[1], "підхід", "підходи", "підходів")} · зазвичай: ${m[2]} на тиждень`],
   [/^≈ (.+)$/, (m) => `≈ ${unitify(m[1])}`],
+  [/^Saved: next time (\d+) sets$/, (m) => `Збережено: наступного разу ${m[1]} ${ukPl(+m[1], "підхід", "підходи", "підходів")}`],
 );
 // Pairs the ordered Ukrainian lists with the app's exercise data and guides (runs once at start-up)
 function exerciseTextLists() {
@@ -16080,6 +16090,7 @@ I18N_FILL("pl", {
     maxstr: /^(\d+) strength workouts a week is the most that helps at your level\. Make other days move days instead\.$/,
     train: /^Train (\d+) days a week$/, extra: /^This week has (\d+) extra workouts?\. Keep the others a little lighter if you feel tired\.$/,
     nowdays: /^Your plan now has (\d+) days a week$/,
+    nextsets: /^Saved: next time (\d+) sets$/,
     wset: /^Weight, set (\d+)$/, rset: /^Reps, set (\d+)$/, sset: /^Seconds, set (\d+)$/, mset: /^Minutes, set (\d+)$/, remset: /^Remove set (\d+)$/,
     typo: /^Check (.+), set (\d+): (.+) looks like a typo\.$/, things: /^(\d+) things? to work on$/,
     allex: /^All (\d+) exercises, with 3D animations and directions\.$/, firstw: /^First workout: (Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/,
@@ -16230,6 +16241,7 @@ I18N_FILL("pl", {
     maxstr: (m) => `${m[1]} entrenamientos de fuerza a la semana es lo máximo que ayuda en tu nivel. Haz que los demás días sean de movimiento.`,
     train: (m) => `Entrenar ${h.n(m[1], "day")} a la semana`, extra: (m) => `Esta semana tiene ${m[1]} ${+m[1] === 1 ? "entrenamiento extra" : "entrenamientos extra"}. Haz los demás un poco más ligeros si estás cansado.`,
     nowdays: (m) => `Tu plan ahora tiene ${h.n(m[1], "day")} a la semana`,
+    nextsets: (m) => `Guardado: la próxima vez ${h.n(m[1], "set")}`,
     wset: (m) => `Peso, serie ${m[1]}`, rset: (m) => `Repeticiones, serie ${m[1]}`, sset: (m) => `Segundos, serie ${m[1]}`, mset: (m) => `Minutos, serie ${m[1]}`, remset: (m) => `Quitar serie ${m[1]}`,
     typo: (m) => `Revisa «${h.t(m[1])}», serie ${m[2]}: ${h.u(m[3])} parece un error.`, things: (m) => `${h.n(m[1], "thing")} que trabajar`,
     allex: (m) => `Los ${m[1]} ejercicios, con animaciones 3D e instrucciones.`, firstw: (m) => `Primer entrenamiento: ${h.t(m[1])}`,
@@ -16307,6 +16319,7 @@ I18N_FILL("pl", {
     maxstr: (m) => `${m[1]} Krafttrainings pro Woche sind auf deinem Level das Maximum, das etwas bringt. Mach die anderen Tage zu Bewegungstagen.`,
     train: (m) => `${h.n(m[1], "day")} pro Woche trainieren`, extra: (m) => `Diese Woche hat ${m[1]} ${+m[1] === 1 ? "zusätzliches Training" : "zusätzliche Trainings"}. Mach die anderen etwas leichter, wenn du müde bist.`,
     nowdays: (m) => `Dein Plan hat jetzt ${h.n(m[1], "day")} pro Woche`,
+    nextsets: (m) => `Gespeichert: nächstes Mal ${h.n(m[1], "set")}`,
     wset: (m) => `Gewicht, Satz ${m[1]}`, rset: (m) => `Wdh., Satz ${m[1]}`, sset: (m) => `Sekunden, Satz ${m[1]}`, mset: (m) => `Minuten, Satz ${m[1]}`, remset: (m) => `Satz ${m[1]} entfernen`,
     typo: (m) => `Prüfe „${h.t(m[1])}“, Satz ${m[2]}: ${h.u(m[3])} sieht nach einem Tippfehler aus.`, things: (m) => `${h.n(m[1], "thing")} zum Arbeiten`,
     allex: (m) => `Alle ${m[1]} Übungen, mit 3D-Animationen und Anleitungen.`, firstw: (m) => `Erstes Training: ${h.t(m[1])}`,
@@ -16384,6 +16397,7 @@ I18N_FILL("pl", {
     maxstr: (m) => `${m[1]} séances de musculation par semaine, c’est le maximum utile à ton niveau. Fais des autres jours des jours de mouvement.`,
     train: (m) => `S’entraîner ${h.n(m[1], "day")} par semaine`, extra: (m) => `Cette semaine compte ${m[1]} ${+m[1] === 1 ? "séance en plus" : "séances en plus"}. Allège un peu les autres si tu es fatigué·e.`,
     nowdays: (m) => `Ton plan compte maintenant ${h.n(m[1], "day")} par semaine`,
+    nextsets: (m) => `Enregistré : la prochaine fois ${h.n(m[1], "set")}`,
     wset: (m) => `Poids, série ${m[1]}`, rset: (m) => `Reps, série ${m[1]}`, sset: (m) => `Secondes, série ${m[1]}`, mset: (m) => `Minutes, série ${m[1]}`, remset: (m) => `Retirer la série ${m[1]}`,
     typo: (m) => `Vérifie « ${h.t(m[1])} », série ${m[2]} : ${h.u(m[3])} ressemble à une faute de frappe.`, things: (m) => `${h.n(m[1], "thing")} à travailler`,
     allex: (m) => `Les ${m[1]} exercices, avec animations 3D et instructions.`, firstw: (m) => `Première séance : ${h.t(m[1])}`,
@@ -16461,6 +16475,7 @@ I18N_FILL("pl", {
     maxstr: (m) => `${m[1]} treinos de força por semana é o máximo que ajuda no seu nível. Transforme os outros dias em dias de movimento.`,
     train: (m) => `Treinar ${h.n(m[1], "day")} por semana`, extra: (m) => `Esta semana tem ${m[1]} ${+m[1] === 1 ? "treino extra" : "treinos extras"}. Faça os outros um pouco mais leves se estiver cansado.`,
     nowdays: (m) => `Seu plano agora tem ${h.n(m[1], "day")} por semana`,
+    nextsets: (m) => `Salvo: na próxima vez ${h.n(m[1], "set")}`,
     wset: (m) => `Peso, série ${m[1]}`, rset: (m) => `Reps, série ${m[1]}`, sset: (m) => `Segundos, série ${m[1]}`, mset: (m) => `Minutos, série ${m[1]}`, remset: (m) => `Remover série ${m[1]}`,
     typo: (m) => `Confira “${h.t(m[1])}”, série ${m[2]}: ${h.u(m[3])} parece erro de digitação.`, things: (m) => `${h.n(m[1], "thing")} para trabalhar`,
     allex: (m) => `Todos os ${m[1]} exercícios, com animações 3D e instruções.`, firstw: (m) => `Primeiro treino: ${h.t(m[1])}`,
@@ -16538,6 +16553,7 @@ I18N_FILL("pl", {
     maxstr: (m) => `${m[1]} treningi siłowe w tygodniu to maksimum, które pomaga na Twoim poziomie. Pozostałe dni zrób dniami ruchu.`,
     train: (m) => `Trenuj ${h.n(m[1], "day")} w tygodniu`, extra: (m) => `W tym tygodniu jest ${m[1]} ${PLW(m[1], ["dodatkowy trening", "dodatkowe treningi", "dodatkowych treningów"])}. Jeśli czujesz zmęczenie, zrób pozostałe trochę lżej.`,
     nowdays: (m) => `Twój plan ma teraz ${h.n(m[1], "day")} w tygodniu`,
+    nextsets: (m) => `Zapisano: następnym razem ${h.n(m[1], "set")}`,
     wset: (m) => `Ciężar, seria ${m[1]}`, rset: (m) => `Powtórzenia, seria ${m[1]}`, sset: (m) => `Sekundy, seria ${m[1]}`, mset: (m) => `Minuty, seria ${m[1]}`, remset: (m) => `Usuń serię ${m[1]}`,
     typo: (m) => `Sprawdź „${h.t(m[1])}”, seria ${m[2]}: ${h.u(m[3])} wygląda na literówkę.`, things: (m) => `Do poprawy: ${m[1]}`,
     allex: (m) => `Wszystkie ćwiczenia (${m[1]}) z animacjami 3D i instrukcjami.`, firstw: (m) => `Pierwszy trening: ${h.t(m[1])}`,
@@ -22751,8 +22767,8 @@ $("#app").addEventListener("click", async (e) => {
   if (a === "allrecords") { S.allRecords = !S.allRecords; render(); }
   if (a === "trend") { S.trend = b.dataset.v; render(); }
   if (a === "hmetric") { S.hMetric = b.dataset.v; render(); }
-  if (a === "setdel") { const ex = s.exercises[+b.dataset.ex], j = +b.dataset.set; if (ex && ex.sets.length > 1) { ex.sets.splice(j, 1); S.setMenu = null; lsSet("liftbook-draft", s); render(); } }
-  if (a === "addset") { const ex = s.exercises[b.dataset.ex], prev = ex.sets[ex.sets.length - 1]; ex.sets.push({ w: prev.w, r: prev.r, ...(ex.type === "bike" ? { rpm: prev.rpm } : {}), done: false }); lsSet("liftbook-draft", s); render(); }
+  if (a === "setdel") { const ex = s.exercises[+b.dataset.ex], j = +b.dataset.set; if (ex && ex.sets.length > 1) { const wasWarm = ex.sets[j].warm; ex.sets.splice(j, 1); S.setMenu = null; lsSet("liftbook-draft", s); render(); if (!wasWarm && s.routine !== "coach") rememberSets(ex, -1); } }
+  if (a === "addset") { const ex = s.exercises[b.dataset.ex], prev = ex.sets[ex.sets.length - 1]; ex.sets.push({ w: prev.w, r: prev.r, ...(ex.type === "bike" ? { rpm: prev.rpm } : {}), done: false }); lsSet("liftbook-draft", s); render(); if (s.routine !== "coach") rememberSets(ex, 1); }
   if (a === "finish") finishSession();
   if (a === "cancel") {
     if (S.confirmDel !== "session") { S.confirmDel = "session"; return render(); }
