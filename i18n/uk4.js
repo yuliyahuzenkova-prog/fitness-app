@@ -438,5 +438,6 @@ Object.assign(UK, {
   "Curl your heels down": "Зігни ноги, п'яти вниз",
   "Bring the handles together": "Зведи ручки",
   "Crunch down": "Скрутись униз",
-  "Until the timer ends": "До кінця таймера"
+  "Until the timer ends": "До кінця таймера",
+  "each hand": "на руку"
 });
