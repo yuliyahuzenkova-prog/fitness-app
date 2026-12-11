@@ -5,7 +5,7 @@
 «Розпакуй архів, прочитай HANDOFF.md і продовжуй роботу над застосунком Relief».
 
 ## Де що лежить
-- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v533.
+- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v534.
   Новий чат може прочитати його через Artifact `read` з цим URL і далі оновлювати той самий URL (publish з `url`).
 - Сайт: better-fit-you.netlify.app — туди вручну завантажується `standalone/index.html`.
 - `liftbook.html` — весь застосунок в одному файлі (HTML + JS, three.js 3D-фігури, переклади).
@@ -418,3 +418,11 @@ Bird dog (плавні стопи), тяги під столом (хват, п'�
 ### v533 — коліна до грудей: руки на підлозі не викручуються, менший згин у стегнах
 - `knees_chest` B тепер a 215 / b 110 (було 230). Кульшовий суглоб не складається до 135°, що рвало шорти на сідницях і давало кутастий вигляд (collide «hip folded»). Коліно 101°, менш гостре.
 - `shinHug` переходить у тримання з пози самого руху, а не задає її одразу: fU, E і Wv змішуються з тими, що дає звичайний розв'язувач (вага hw). Ліміт розгину ліктя (l1+l2)·(.999−.039·hw). Орієнтацію кисті змішує `hipPart`: якщо hipHand.w < 1, спершу працює звичайний ланцюжок для кисті, потім slerp(q[Hand] → hipQ(), w). `planted` ставиться лише коли w ≥ .05. Раніше на hw=0 рука на підлозі все одно отримувала орієнтацію з hipHand, і передпліччя викручувалось (рвана шкіра біля зап'ястя й ліктя).
+
+### v534 — три нові розтяжки (з міткою New)
+- Додано через `tools/exercise-batches/genex.py` (v534-texts.py, v534-anims.js, tr-28.js): «Standing forward fold» (`fwd_fold`, «Нахил уперед стоячи»), «Half-kneeling hamstring stretch» (`kneel_ham`, «Розтяжка задньої поверхні стегна на одному коліні»), «Behind-the-back chest stretch» (`chest_behind`, «Розтяжка грудей з руками за спиною»). Тексти сімома мовами.
+- Підписи кроків у `TECH[id].lab`: «Fold forward» / «Roll up slowly», «Lean forward from your hips» / «Return slowly», «Lift your hands behind you» / «Lower slowly». Нові ключі в keys.js, uk4.js і tr-29.js. `tm` up 2.5 / pause 4 / down 2.5, `period` 9400: крок «Тримай» показує «До кінця таймера».
+- Мітка New: імена в `NEW_SINCE_V496`.
+- Заминка (`COOL_STRETCH`): hinge тепер + forward fold і half-kneeling ham, pushH/pushV + behind-the-back. `coolDown` пропускає forward fold при болях у спині (`f.back`/`f.lumbar`). Half-kneeling — при болях у колінах (через наявний regex `^Half-kneeling`).
+- QA: collide чисто. smooth чисто для fold і chest; у kneel_ham передня нога смикається на 1.7 см у момент зміни напрямку (не виправлено).
+- Відкинуто після спроб: puppy pose (руки ковзають, лікоть стрибає на 8 см при підлоговому обмеженні), standing quad stretch (кисть не дістає стопи; `wallOne` так і лишився без анімації), wall lat stretch (пальці в стіні на поверненні).

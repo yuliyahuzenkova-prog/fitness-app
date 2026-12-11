@@ -439,5 +439,9 @@ Object.assign(UK, {
   "Bring the handles together": "Зведи ручки",
   "Crunch down": "Скрутись униз",
   "Until the timer ends": "До кінця таймера",
-  "each hand": "на руку"
+  "each hand": "на руку",
+  "Fold forward": "Нахились уперед",
+  "Roll up slowly": "Повільно розігнись",
+  "Lean forward from your hips": "Нахились уперед від таза",
+  "Lift your hands behind you": "Підніми руки за спиною"
 });

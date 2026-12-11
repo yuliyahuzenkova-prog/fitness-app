@@ -317,5 +317,8 @@ const UK_CUES = {
   "Chest on the pad. Pull the handles back, elbows close to your body, then return slowly.": "Груди на подушці. Тягни ручки назад, лікті близько до тіла, потім повільно поверни.",
   "Cuff on your ankle, hands on the frame. Push the leg straight back, squeeze your bum, return slowly. Reps per leg.": "Манжета на щиколотці, руки на рамі. Відведи ногу назад, напруж сідницю, повільно поверни. Повторення на кожну ногу.",
   "Kneel facing the high pulley, rope by your head. Curl your ribs toward your hips, then rise slowly.": "Стань на коліна обличчям до верхнього блока, канат біля голови. Скручуйся, ведучи ребра до таза, потім повільно піднімись.",
-  "Straddle the bar, hinge forward with a flat back. Pull the handle to your chest, then lower slowly.": "Стань над грифом, нахились уперед з рівною спиною. Тягни рукоять до грудей, потім повільно опусти."
+  "Straddle the bar, hinge forward with a flat back. Pull the handle to your chest, then lower slowly.": "Стань над грифом, нахились уперед з рівною спиною. Тягни рукоять до грудей, потім повільно опусти.",
+  "Soft knees. Fold forward from your hips and let your head and arms hang.": "М'які коліна. Нахились уперед від таза й дай голові та рукам вільно звиснути.",
+  "Back knee down, front leg straight, toes up. Lean forward from your hips with a long back.": "Заднє коліно на підлозі, передня нога пряма, носок на себе. Нахились уперед від таза з рівною спиною.",
+  "Clasp your hands behind you, arms straight. Lift them a little and open your chest.": "Зчеп руки за спиною, руки прямі. Трохи підніми їх і розкрий груди."
 };

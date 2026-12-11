@@ -331,5 +331,8 @@ const UK_NAMES = {
   "Chest-supported machine row": "Тяга в тренажері з упором грудьми",
   "Cable glute kickback": "Відведення ноги назад на нижньому блоці",
   "Kneeling cable crunch": "Скручування на колінах з канатом",
-  "T-bar row": "Т-тяга"
+  "T-bar row": "Т-тяга",
+  "Standing forward fold": "Нахил уперед стоячи",
+  "Half-kneeling hamstring stretch": "Розтяжка задньої поверхні стегна на одному коліні",
+  "Behind-the-back chest stretch": "Розтяжка грудей з руками за спиною"
 };
