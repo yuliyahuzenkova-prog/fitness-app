@@ -334,5 +334,7 @@ const UK_NAMES = {
   "T-bar row": "Т-тяга",
   "Standing forward fold": "Нахил уперед стоячи",
   "Half-kneeling hamstring stretch": "Розтяжка задньої поверхні стегна на одному коліні",
-  "Behind-the-back chest stretch": "Розтяжка грудей з руками за спиною"
+  "Behind-the-back chest stretch": "Розтяжка грудей з руками за спиною",
+  "Seated hamstring stretch on a chair": "Розтяжка задньої поверхні стегна сидячи на стільці",
+  "Standing hip flexor stretch": "Розтяжка згиначів стегна стоячи"
 };

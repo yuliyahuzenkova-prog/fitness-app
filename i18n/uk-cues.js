@@ -320,5 +320,7 @@ const UK_CUES = {
   "Straddle the bar, hinge forward with a flat back. Pull the handle to your chest, then lower slowly.": "Стань над грифом, нахились уперед з рівною спиною. Тягни рукоять до грудей, потім повільно опусти.",
   "Soft knees. Fold forward from your hips and let your head and arms hang.": "М'які коліна. Нахились уперед від таза й дай голові та рукам вільно звиснути.",
   "Back knee down, front leg straight, toes up. Lean forward from your hips with a long back.": "Заднє коліно на підлозі, передня нога пряма, носок на себе. Нахились уперед від таза з рівною спиною.",
-  "Clasp your hands behind you, arms straight. Lift them a little and open your chest.": "Зчеп руки за спиною, руки прямі. Трохи підніми їх і розкрий груди."
+  "Clasp your hands behind you, arms straight. Lift them a little and open your chest.": "Зчеп руки за спиною, руки прямі. Трохи підніми їх і розкрий груди.",
+  "Sit on the front of a chair, one leg straight, heel down, toes up. Lean forward from your hips.": "Сядь на край стільця, одна нога пряма, п'ята на підлозі, носок на себе. Нахились уперед від таза.",
+  "Long step, back heel up. Tuck your hips under, push them forward and reach the arm on the back-leg side up.": "Довгий крок, задня п'ята піднята. Підкрути таз, подай його вперед і потягнися вгору рукою з боку задньої ноги."
 };

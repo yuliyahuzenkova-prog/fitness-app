@@ -5,7 +5,7 @@
 «Розпакуй архів, прочитай HANDOFF.md і продовжуй роботу над застосунком Relief».
 
 ## Де що лежить
-- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v534.
+- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v535.
   Новий чат може прочитати його через Artifact `read` з цим URL і далі оновлювати той самий URL (publish з `url`).
 - Сайт: better-fit-you.netlify.app — туди вручну завантажується `standalone/index.html`.
 - `liftbook.html` — весь застосунок в одному файлі (HTML + JS, three.js 3D-фігури, переклади).
@@ -426,3 +426,10 @@ Bird dog (плавні стопи), тяги під столом (хват, п'�
 - Заминка (`COOL_STRETCH`): hinge тепер + forward fold і half-kneeling ham, pushH/pushV + behind-the-back. `coolDown` пропускає forward fold при болях у спині (`f.back`/`f.lumbar`). Half-kneeling — при болях у колінах (через наявний regex `^Half-kneeling`).
 - QA: collide чисто. smooth чисто для fold і chest; у kneel_ham передня нога смикається на 1.7 см у момент зміни напрямку (не виправлено).
 - Відкинуто після спроб: puppy pose (руки ковзають, лікоть стрибає на 8 см при підлоговому обмеженні), standing quad stretch (кисть не дістає стопи; `wallOne` так і лишився без анімації), wall lat stretch (пальці в стіні на поверненні).
+
+### v535 — ще дві розтяжки (з міткою New)
+- Через `genex.py` (v535-texts.py, v535-anims.js, tr-30.js): «Seated hamstring stretch on a chair» (`chair_ham`, сидячи на краю стільця, одна нога пряма, нахил від таза) і «Standing hip flexor stretch» (`hipflex_stand`, довгий крок, задня п'ята піднята, таз уперед, рука з боку задньої ноги вгору). Тексти сімома мовами.
+- Підписи: «Lean forward from your hips» / «Return slowly» і новий ключ «Push your hips forward» (3644; uk4 «Подай таз уперед», tr-31.js) / «Return slowly». `tm` 2.5/4/2.5, `period` 9400.
+- Мітка New: обидва імені в `NEW_SINCE_V496`. Заминка: hinge + chair_ham, squat і lunge + hipflex_stand.
+- QA: collide, smooth, selfhit чисто. Імена «Seated hamstring stretch» і «… on a chair» резолвляться правильно (EX_MAP unshift).
+- Відкинуто: розтяжка литок на сходинці (опускання п'яти не видно), нахил сидячи на стільці до підлоги (згин 152°, передпліччя в стегнах, ривок).

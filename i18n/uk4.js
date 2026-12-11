@@ -443,5 +443,6 @@ Object.assign(UK, {
   "Fold forward": "Нахились уперед",
   "Roll up slowly": "Повільно розігнись",
   "Lean forward from your hips": "Нахились уперед від таза",
-  "Lift your hands behind you": "Підніми руки за спиною"
+  "Lift your hands behind you": "Підніми руки за спиною",
+  "Push your hips forward": "Подай таз уперед"
 });
