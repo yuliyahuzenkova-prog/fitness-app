@@ -444,5 +444,14 @@ Object.assign(UK, {
   "Roll up slowly": "Повільно розігнись",
   "Lean forward from your hips": "Нахились уперед від таза",
   "Lift your hands behind you": "Підніми руки за спиною",
-  "Push your hips forward": "Подай таз уперед"
+  "Push your hips forward": "Подай таз уперед",
+  "Step forward and lower": "Крок уперед і опустись",
+  "Chop down and across": "Тягни вниз навскіс",
+  "Slam it down": "Кинь у підлогу",
+  "Lift it overhead": "Підніми над головою",
+  "Hands on the bench, step back": "Руки на лаву, крок назад",
+  "Step in and reach up": "Крок до лави й руки вгору",
+  "Drive your knee in": "Підтягни коліно",
+  "Switch legs fast": "Швидко зміни ногу",
+  "Crunch down": "Скрутись униз"
 });

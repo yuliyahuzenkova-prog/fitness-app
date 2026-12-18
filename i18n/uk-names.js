@@ -336,5 +336,15 @@ const UK_NAMES = {
   "Half-kneeling hamstring stretch": "Розтяжка задньої поверхні стегна на одному коліні",
   "Behind-the-back chest stretch": "Розтяжка грудей з руками за спиною",
   "Seated hamstring stretch on a chair": "Розтяжка задньої поверхні стегна сидячи на стільці",
-  "Standing hip flexor stretch": "Розтяжка згиначів стегна стоячи"
+  "Standing hip flexor stretch": "Розтяжка згиначів стегна стоячи",
+  "Incline treadmill walk": "Ходьба на біговій доріжці під нахилом",
+  "Hack squat": "Гак-присідання в тренажері",
+  "Dumbbell walking lunge": "Випади в русі з гантелями",
+  "Machine abdominal crunch": "Скручування в тренажері для преса",
+  "Bench leg raise": "Підйом ніг лежачи на лаві",
+  "Cable woodchop": "Дроворуб на блоці",
+  "Battle ropes": "Канати (battle ropes)",
+  "Slam ball slam": "Кидок слембола об підлогу",
+  "Bench-supported burpee": "Берпі з опорою на лаву",
+  "Mountain climbers": "Скелелаз (швидкий)"
 };

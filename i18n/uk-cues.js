@@ -322,5 +322,15 @@ const UK_CUES = {
   "Back knee down, front leg straight, toes up. Lean forward from your hips with a long back.": "Заднє коліно на підлозі, передня нога пряма, носок на себе. Нахились уперед від таза з рівною спиною.",
   "Clasp your hands behind you, arms straight. Lift them a little and open your chest.": "Зчеп руки за спиною, руки прямі. Трохи підніми їх і розкрий груди.",
   "Sit on the front of a chair, one leg straight, heel down, toes up. Lean forward from your hips.": "Сядь на край стільця, одна нога пряма, п'ята на підлозі, носок на себе. Нахились уперед від таза.",
-  "Long step, back heel up. Tuck your hips under, push them forward and reach the arm on the back-leg side up.": "Довгий крок, задня п'ята піднята. Підкрути таз, подай його вперед і потягнися вгору рукою з боку задньої ноги."
+  "Long step, back heel up. Tuck your hips under, push them forward and reach the arm on the back-leg side up.": "Довгий крок, задня п'ята піднята. Підкрути таз, подай його вперед і потягнися вгору рукою з боку задньої ноги.",
+  "Walk tall at a brisk pace on an incline. Let go of the rails.": "Іди рівно, бадьорим кроком під нахилом. Не тримайся за поручні.",
+  "Back flat on the pad, feet on the platform. Lower until your thighs are about level, then push up.": "Спина щільно на подушці, стопи на платформі. Опускайся, доки стегна не стануть приблизно паралельно, потім вижми вгору.",
+  "A dumbbell in each hand. Step forward, lower the back knee toward the floor, then step through with the other leg.": "Гантель у кожній руці. Крок уперед, опусти заднє коліно до підлоги, потім крок уперед іншою ногою.",
+  "Sit tall, hold the handles. Curl your ribs toward your hips, then return slowly.": "Сядь рівно, тримай ручки. Скрути ребра до таза, потім повільно повернись.",
+  "Lie on a bench and hold its edge behind your head. Lift straight legs up, then lower them slowly.": "Ляж на лаву й тримайся за край за головою. Підніми прямі ноги вгору, потім повільно опусти.",
+  "Side-on to a high pulley, hold the handle with both hands. Pull it down and across your body, turning through your trunk.": "Стань боком до верхнього блока, тримай ручку обома руками. Тягни вниз і навскіс через тіло, повертаючи корпус.",
+  "Half squat, a rope end in each hand. Whip your arms up and down fast, one after the other, to make waves.": "Напівприсід, кінець каната в кожній руці. Швидко по черзі піднімай і опускай руки, щоб пішли хвилі.",
+  "Lift the ball overhead, then slam it into the floor in front of your feet. Pick it up with a flat back.": "Підніми м'яч над головою й з силою кинь у підлогу перед стопами. Піднімай його з рівною спиною.",
+  "Hands on a bench, step or jump back to a plank, come back in and stand up with your arms overhead.": "Руки на лаву, крок або стрибок назад у планку, поверни ноги й випрямись з руками вгору.",
+  "High plank, hands under your shoulders. Drive your knees toward your chest one after the other, fast.": "Планка на прямих руках, долоні під плечима. Швидко по черзі підтягуй коліна до грудей."
 };
