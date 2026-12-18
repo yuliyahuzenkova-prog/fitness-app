@@ -20738,16 +20738,15 @@ function glProps(props, B, an, p) {
       const m = glMesh("sph", g.sph, GL.ballMat); m.castShadow = true; glPlace(m, c, X1, Y1, Z1, r, r, r);
     }
     if (k === "treadmill") { // [back end x, front end x] — v543: a real treadmill: a deck frame with raised side platforms, the dark belt between them, a rear
-      // roller, a rounded motor hood in front, two thick uprights leaning back to an angled console with a screen, side hand rails set wide (z ±32), above
-      // and outside the swinging hands, so the hands never touch them
+      // roller, a rounded motor hood in front, two thick uprights leaning back to an angled console with a screen. No side hand rails (v544: from the ¾ camera
+      // a rail end always crossed the swinging hand, even 8 units clear in 3D)
       const [x0, x1] = v, E = M.equip, cx = (x0 + x1) / 2, len = x1 - x0; GL.beltMat = GL.beltMat || new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: .95, metalness: 0 });
       GL.scrMat = GL.scrMat || new T.MeshStandardMaterial({ color: 0x2a4a66, roughness: .3, metalness: .1, emissive: 0x10283c });
       iron(L(cx, 139.7, 0), X1, Y1, Z1, len, .7, 40, GL.beltMat);
       for (const z of [-25, 25]) { iron(L(cx + 2, 138.2, z), X1, Y1, Z1, len + 8, 3.6, 10); }
       rod(L(x0 - 1, 137.8, -21), L(x0 - 1, 137.8, 21), 2.2, E);
       rod(L(x1 + 7, 130, -27), L(x1 + 7, 130, 27), 9, E); iron(L(x1 + 7, 137.5, 0), X1, Y1, Z1, 18, 5, 54);
-      for (const z of [-27, 27]) { rod(L(x1 + 3, 128, z), L(x1 - 13, 68, z), 3, E);
-        rod(L(x1 - 10, 76, z * 34 / 27), L(x1 - 24, 76, z * 34 / 27), 1.8, E); rod(L(x1 - 10, 76, z * 34 / 27), L(x1 - 11, 75, z), 1.8, E); glPlace(glMesh("sph", g.sph, E), L(x1 - 24, 76, z * 34 / 27), X1, Y1, Z1, 3.4, 3.4, 3.4); }
+      for (const z of [-27, 27]) { rod(L(x1 + 3, 128, z), L(x1 - 13, 68, z), 3, E); }
       const cc = L(x1 - 16, 66, 0), td = L(x1 - 26, 62, 0).sub(L(x1 - 6, 70, 0)).normalize(), tn = new T.Vector3().crossVectors(Z1, td).normalize();
       iron(cc, td, tn, Z1, 22, 3.5, 60); iron(cc.clone().add(tn.clone().multiplyScalar(tn.dot(L(0, 60, 0).sub(L(10, 60, 0))) > 0 ? 2.1 : -2.1)), td, tn, Z1, 10, .6, 24, GL.scrMat);
     }
@@ -23230,7 +23229,7 @@ const K=[
   slam_ball: { yaw: -40, hz: 10, period: 3600, /* (v543: 2.6 → 3.6 s) */
     A: pose({ at: [95, 140], t: -4, a: 0, b: 0, u: 172, f: 175, props: [{ ball: [11] }] }),
     B: pose({ at: [95, 140], t: 50, a: 78, b: -32, u: 16, f: 22, props: [{ ball: [11] }] }) },
-  treadmill_walk: { walk: true, period: 2400, yaw: -35, props: [{ treadmill: [50, 146] }] },
+  treadmill_walk: { walk: true, period: 2400, yaw: -35, props: [{ treadmill: [56, 154] }] },
   hack_squat: { yaw: -40, hz: 14, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: pose({ at: [112, 140], t: -20, a: 36, b: 31, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }),
     B: pose({ at: [112, 140], t: -20, a: 88, b: -12, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }) },
