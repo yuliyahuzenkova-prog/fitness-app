@@ -5,7 +5,7 @@
 «Розпакуй архів, прочитай HANDOFF.md і продовжуй роботу над застосунком Relief».
 
 ## Де що лежить
-- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v535.
+- Опублікований застосунок (артефакт): https://claude.ai/artifact/PEGciLQxAMRbWY1SPQmpCH — остання версія v536.
   Новий чат може прочитати його через Artifact `read` з цим URL і далі оновлювати той самий URL (publish з `url`).
 - Сайт: better-fit-you.netlify.app — туди вручну завантажується `standalone/index.html`.
 - `liftbook.html` — весь застосунок в одному файлі (HTML + JS, three.js 3D-фігури, переклади).
@@ -433,3 +433,6 @@ Bird dog (плавні стопи), тяги під столом (хват, п'�
 - Мітка New: обидва імені в `NEW_SINCE_V496`. Заминка: hinge + chair_ham, squat і lunge + hipflex_stand.
 - QA: collide, smooth, selfhit чисто. Імена «Seated hamstring stretch» і «… on a chair» резолвляться правильно (EX_MAP unshift).
 - Відкинуто: розтяжка литок на сходинці (опускання п'яти не видно), нахил сидячи на стільці до підлоги (згин 152°, передпліччя в стегнах, ривок).
+
+### v536 — розтяжка згиначів стегна стоячи: видимий рух
+- `hipflex_stand` B: переднє стегно a 30→50, гомілка b −8, задня гомілка b2 −62 — таз опускається й іде вперед (раніше рухалась лише рука). collide/smooth/selfhit чисто.
