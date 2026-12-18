@@ -20739,17 +20739,17 @@ function glProps(props, B, an, p) {
       // shoulder pads, handles in the fists, weight horns with plates), the footplate. The carriage follows the body; the rails and frame stay put
       const E = M.equip, S = V3(B.sh), H = V3(B.hip), d = S.clone().sub(H).normalize(), fw = V3(B.fwd).projectOnPlane(d).normalize(), n = fw.clone().negate(), lt = latv.clone();
       const c = S.clone().add(H).multiplyScalar(.5).add(n.clone().multiplyScalar(11)), len = S.distanceTo(H) + 18;
-      iron(c, lt, d, n, 34, len, 5, M.box); for (const sd of [-12, 12]) iron(S.clone().add(d.clone().multiplyScalar(5)).add(lt.clone().multiplyScalar(sd)).add(n.clone().multiplyScalar(2)), lt, d, n, 9, 5, 12, M.box);
+      iron(c, lt, d, n, 34, len, 5, M.box); for (const sd of [-9, 9]) { const q = S.clone().add(d.clone().multiplyScalar(3.5)).add(lt.clone().multiplyScalar(sd)); rod(q.clone().add(n.clone().multiplyScalar(8)), q.clone().add(n.clone().multiplyScalar(-5)), 3.4, M.box); } // (v541: round shoulder pads lying over the shoulders — the upright blocks stuck up like posts)
       const fl = -140 + .5, rc = c.clone().add(n.clone().multiplyScalar(7)), base = rc.clone().add(d.clone().multiplyScalar((fl - rc.y) / d.y)), top = base.clone().add(d.clone().multiplyScalar(135));
       const fx0 = L(v[0], 139.5, 0).x, fx1 = L(v[1], 139.5, 0).x;
       for (const sd of [-20, 20]) { const o = lt.clone().multiplyScalar(sd), b0 = base.clone().add(o), t0 = top.clone().add(o), sl = rc.clone().add(o);
         rod(b0, t0, 2.2, E); // the rail
         rod(b0, new T.Vector3(fx0 - 4, fl, b0.z), 2.4, E); rod(new T.Vector3(fx0 - 4, fl, b0.z), new T.Vector3(fx1 + 2, fl, b0.z), 2.4, E); // the floor frame out to the footplate
         iron(sl, lt, d, n, 6, 22, 6); // the carriage sleeve on the rail
-        const hn = sl.clone().add(d.clone().multiplyScalar(6)).add(n.clone().multiplyScalar(4)), ho = hn.clone().add(lt.clone().multiplyScalar(Math.sign(sd) * 19)); rod(hn, ho, 1.7, E); // weight horn, level with the chest and behind the pad
+        const hn = sl.clone().add(d.clone().multiplyScalar(6)).add(n.clone().multiplyScalar(1)).add(lt.clone().multiplyScalar(Math.sign(sd) * 2)), ho = hn.clone().add(lt.clone().multiplyScalar(Math.sign(sd) * 19)); rod(hn, ho, 1.7, E); // weight horn, level with the chest and behind the pad
         rod(hn.clone().add(lt.clone().multiplyScalar(Math.sign(sd) * 13)), hn.clone().add(lt.clone().multiplyScalar(Math.sign(sd) * 16)), 11, E); }
       rod(base.clone().add(lt.clone().multiplyScalar(-20)), base.clone().add(lt.clone().multiplyScalar(20)), 2.2, E); rod(top.clone().add(lt.clone().multiplyScalar(-20)), top.clone().add(lt.clone().multiplyScalar(20)), 2.2, E);
-      rod(rc.clone().add(lt.clone().multiplyScalar(-20)), rc.clone().add(lt.clone().multiplyScalar(20)), 1.8, E); // the carriage cross-member behind the pad
+      iron(rc.clone().add(n.clone().multiplyScalar(1)), lt, d, n, 44, len - 8, 2.5); // (v541: the carriage is a plate behind the back pad joining the two sleeves — a single rod across the back read as a barbell)
       if (PRO.group && PRO.group.visible) for (const Lg of ["Left", "Right"]) { const gr = proHandGrip(Lg); if (!gr) continue; const e = gr.kn.clone().multiplyScalar(5.5), a = gr.p.clone().add(e), b2 = gr.p.clone().sub(e);
         rod(a, b2, 1.5, E); const lo = a.y < b2.y ? a : b2, sd = Math.sign(gr.p.clone().sub(c).dot(lt)) || 1, pad = S.clone().add(lt.clone().multiplyScalar(sd * 14)).add(n.clone().multiplyScalar(3)); rod(lo, pad, 1.4, E); } // a handle in each fist, on an arm from the shoulder pad
       iron(L((v[0] + v[1]) / 2, 141.9, 0), X1, Y1, Z1, v[1] - v[0], 4, 46);
@@ -23187,7 +23187,7 @@ const K=[
   walk_lunge_db: { noKneel: true, yaw: -40, alt: true, tm: { down: 2.2, pause: .5, up: 2 }, period: 10200, /* (v540: slower, about 5 s a step, so the step can be followed) */
     A: pose({ at: [110, 140], a: 0, b: 0, a2: 0, b2: 0, fd2: 0, u: 0, f: 0, props: [{ db: "wrist" }] }),
     // (v540: M and Mup are pushed past the wanted middle shape — the path only passes halfway to them — so the knee visibly lifts and reaches)
-    M: pose({ at: [158, 106], t: 2, a: 100, b: 7.5, fd: 20, a2: -6, b2: -35, fd2: 5, u: 0, f: 0, props: [{ db: "wrist" }] }),
+    M: pose({ at: [133, 106], t: 2, a: 92, b: 7.5, fd: 20, a2: -6, b2: -25, fd2: 5, u: 0, f: 0, props: [{ db: "wrist" }] }),
     Mup: pose({ at: [122, 140], t: 2, a: -16, b: 11.5, fd: 0, a2: 106, b2: 17.5, fd2: 20, u: 0, f: 0, props: [{ db: "wrist" }] }),
     B: pose({ at: [134, 140], a: 80, b: -15, t: 5, a2: -12, b2: -95, fd2: -50, u: 0, f: 0, props: [{ db: "wrist" }] }) },
   bench_leg_raise: { yaw: -30, ankle: 40, tm: { up: 1.6, down: 2.4 }, period: 5200,
