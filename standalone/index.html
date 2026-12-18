@@ -18455,14 +18455,17 @@ const gaitAt = (tab, g) => {
   const t2 = t * t, t3 = t2 * t;
   return (2 * t3 - 3 * t2 + 1) * P1[1] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * P2[1] + (t3 - t2) * m2;
 };
-function walkPose(ph, db) {
-  const leg = (g) => { const a = gaitAt(GAIT.hip, g), k = gaitAt(GAIT.knee, g), fd = gaitAt(GAIT.foot, g); return { a, b: a - k, fd }; };
+function walkPose(ph, db, inc) { // inc = [slope °, ground lift at the hip] — v545: walking uphill on a tilted treadmill belt
+  const [th, h0] = inc || [0, 0], tn = Math.tan(rad(th));
+  const leg = (g) => { const a = gaitAt(GAIT.hip, g) + th * .6, k = gaitAt(GAIT.knee, g) + th * .4, fd = gaitAt(GAIT.foot, g) + th; return { a, b: a - k, fd }; };
   const L1 = leg(ph), L2 = leg(ph + .5);
   // how far below the hip each leg reaches (a heel-up foot pivots on the ball, so its ankle rides higher)
   const reach = (l) => SEG.thigh * Math.cos(rad(l.a)) + SEG.shin * Math.cos(rad(l.b)) - (l.fd < 0 ? SEG.foot * .8 * Math.sin(rad(-l.fd)) : 0);
-  const r1 = reach(L1), r2 = reach(L2), sm = 2.5, hipY = 140 - (sm * Math.log(Math.exp(r1 / sm) + Math.exp(r2 / sm)) - sm * Math.log(2)) - 2.4; // a soft max: the hips glide between steps instead of kinking
+  // on a slope the ground under a foot sits higher the further forward the foot is: the hip rides on the leg that needs it highest
+  const dx = (l) => SEG.thigh * Math.sin(rad(l.a)) + SEG.shin * Math.sin(rad(l.b)) + SEG.foot * .5;
+  const r1 = reach(L1) + dx(L1) * tn, r2 = reach(L2) + dx(L2) * tn, sm = 2.5, hipY = 140 - h0 - (sm * Math.log(Math.exp(r1 / sm) + Math.exp(r2 / sm)) - sm * Math.log(2)) - 2.4; // a soft max: the hips glide between steps instead of kinking
   const swing = Math.sin(ph * Math.PI * 2); // arms swing opposite the legs
-  const p = { anchor: "hip", at: [95, hipY], t: 4, a: L1.a, b: L1.b, fd: L1.fd, a2: L2.a, b2: L2.b, fd2: L2.fd,
+  const p = { anchor: "hip", at: [95, hipY], t: 4 + th * .9, a: L1.a, b: L1.b, fd: L1.fd, a2: L2.a, b2: L2.b, fd2: L2.fd,
     u: db ? 2 : -20 * swing, f: db ? 2 : -20 * swing + 18, u2: 20 * swing, f2: 20 * swing + 18 };
   if (db) p.props = [{ db: "wrist" }];
   return p;
@@ -20737,18 +20740,21 @@ function glProps(props, B, an, p) {
       GL.ballMat = GL.ballMat || new T.MeshStandardMaterial({ color: 0x2b2e34, roughness: .75, metalness: 0 });
       const m = glMesh("sph", g.sph, GL.ballMat); m.castShadow = true; glPlace(m, c, X1, Y1, Z1, r, r, r);
     }
-    if (k === "treadmill") { // [back end x, front end x] — v543: a real treadmill: a deck frame with raised side platforms, the dark belt between them, a rear
-      // roller, a rounded motor hood in front, two thick uprights leaning back to an angled console with a screen. No side hand rails (v544: from the ¾ camera
-      // a rail end always crossed the swinging hand, even 8 units clear in 3D)
-      const [x0, x1] = v, E = M.equip, cx = (x0 + x1) / 2, len = x1 - x0; GL.beltMat = GL.beltMat || new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: .95, metalness: 0 });
+    if (k === "treadmill") { // [back end x, front end x, slope °, ground lift at the hip x 95] — v543: a real treadmill: a deck frame with raised side
+      // platforms, the dark belt between them, a rear roller, a motor housing in front, two thick uprights leaning back to an angled console with a screen.
+      // No side hand rails (v544: from the ¾ camera a rail end always crossed the swinging hand). v545: the deck tilts up at the front (incline), its front
+      // end held on a lift frame; walkPose puts the feet on the same slope
+      const [x0, x1, th = 0, h0 = 0] = v, E = M.equip, tn = Math.tan(rad(th)), gy = (x) => 140 - h0 - (x - 95) * tn, len = Math.hypot(x1 - x0, gy(x1) - gy(x0));
+      GL.beltMat = GL.beltMat || new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: .95, metalness: 0 });
       GL.scrMat = GL.scrMat || new T.MeshStandardMaterial({ color: 0x2a4a66, roughness: .3, metalness: .1, emissive: 0x10283c });
-      iron(L(cx, 139.7, 0), X1, Y1, Z1, len, .7, 40, GL.beltMat);
-      for (const z of [-25, 25]) { iron(L(cx + 2, 138.2, z), X1, Y1, Z1, len + 8, 3.6, 10); }
-      rod(L(x0 - 1, 137.8, -21), L(x0 - 1, 137.8, 21), 2.2, E);
-      rod(L(x1 + 7, 130, -27), L(x1 + 7, 130, 27), 9, E); iron(L(x1 + 7, 137.5, 0), X1, Y1, Z1, 18, 5, 54);
-      for (const z of [-27, 27]) { rod(L(x1 + 3, 128, z), L(x1 - 13, 68, z), 3, E); }
-      const cc = L(x1 - 16, 66, 0), td = L(x1 - 26, 62, 0).sub(L(x1 - 6, 70, 0)).normalize(), tn = new T.Vector3().crossVectors(Z1, td).normalize();
-      iron(cc, td, tn, Z1, 22, 3.5, 60); iron(cc.clone().add(tn.clone().multiplyScalar(tn.dot(L(0, 60, 0).sub(L(10, 60, 0))) > 0 ? 2.1 : -2.1)), td, tn, Z1, 10, .6, 24, GL.scrMat);
+      const ax = L(x1, gy(x1), 0).sub(L(x0, gy(x0), 0)).normalize(), up = new T.Vector3().crossVectors(Z1, ax).normalize(), at = (x, dy, z) => L(x, gy(x) + dy, z);
+      iron(at((x0 + x1) / 2, .3, 0), ax, up, Z1, len, .7, 40, GL.beltMat);
+      for (const z of [-25, 25]) { iron(at((x0 + x1) / 2 + 2, 1.8, z), ax, up, Z1, len + 8, 3.6, 10); rod(at(x1 - 2, 3, z * .9), L(x1 - 6, 140, z * .9), 1.8, E); }
+      rod(at(x0 - 1, 2.2, -21), at(x0 - 1, 2.2, 21), 2.2, E);
+      const hx = x1 + 8, hTop = gy(hx) - 4; iron(L(hx, (hTop + 140) / 2, 0), X1, Y1, Z1, 18, 140 - hTop, 54); rod(L(hx, hTop, -27), L(hx, hTop, 27), 9, E);
+      for (const z of [-27, 27]) rod(L(x1 + 4, hTop, z), L(x1 - 13, 66, z), 3, E);
+      const cc = L(x1 - 16, 64, 0), td = L(x1 - 26, 60, 0).sub(L(x1 - 6, 68, 0)).normalize(), tn2 = new T.Vector3().crossVectors(Z1, td).normalize();
+      iron(cc, td, tn2, Z1, 22, 3.5, 60); iron(cc.clone().add(tn2.clone().multiplyScalar(tn2.dot(L(0, 60, 0).sub(L(10, 60, 0))) > 0 ? 2.1 : -2.1)), td, tn2, Z1, 10, .6, 24, GL.scrMat);
     }
     if (k === "ropes") { // [anchor x]: one rope from each hand down to the floor and on to the anchor post, a wave running along it
       const ax = v[0], [a, b2] = palms(), tt = performance.now() / 1000, fl = -140 + 1.4; GL.ropeMat = GL.ropeMat || new T.MeshStandardMaterial({ color: figC("fig-rope", 0x24272d), roughness: .85, metalness: 0 });
@@ -21180,7 +21186,7 @@ function glDraw(canvas, id, ph, yaw, muscles) {
   if (an.seq) seqPhase(an, ph0); // (back to this moment's shape after framing all of them)
   let B, p;
   if (an.bike) { B = lift(cycJoints(an, still ? .25 : ph), an, {}); B.freeAnkle = true; /* feet rest on pedals / the footplate, not in the air */ if (an.row) B.closeGrip = true; B.palmDown = !an.rec; GL.grip = { near: true, far: true }; /* both hands hold the handle / handlebar, overhand */ glBody(B); GL.grip = null; }
-  else if (an.walk) { p = walkPose(still ? .25 : ph, an.db); B = lift(sidePoints(p), an, p); GL.grip = gripOf(p); glBody(B); GL.grip = null; glProps([...(p.props || []), ...(an.props || [])], B, an, p); /* (v538: a walk can carry props — the treadmill) */ }
+  else if (an.walk) { p = walkPose(still ? .25 : ph, an.db, an.incline); B = lift(sidePoints(p), an, p); GL.grip = gripOf(p); glBody(B); GL.grip = null; glProps([...(p.props || []), ...(an.props || [])], B, an, p); /* (v538: a walk can carry props — the treadmill) */ }
   else { GL.foot = an.feet ? { kind: an.feet, k } : null; GL.segUp = !still && tp.seg === 1.5; ({ B, p } = glPose(an, id, k, still)); if (altSide) B = mirrorBody(B); GL.footMid = V3(B.hip); GL.grip = (an.bandGrip || an.seatGrip) && MODELS[FIG_STYLE] && MODELS[FIG_STYLE].chrome ? { near: true, far: true } : gripOf(p); glBody(B); GL.grip = false; if (an.jump && !still) glJumpShadows(B); GL.foot = null; if (p) glProps(p.props, B, an, p); }
   if (GL.towel) GL.towel.visible = false;
   if (an.feet === "towel") glTowel(B, k);
@@ -21381,7 +21387,7 @@ function drawAnim(id, ph, staticView, muscles, yaw, small) {
   const cam = camera(yaw ?? an.yaw ?? -35);
   const fl = an.front && an.A.wall ? "" : floorSvg(cam);
   if (an.bike) return fl + drawFigure(an, { ph: staticView ? 0.25 : ph }, cam, "", small);
-  if (an.walk) return fl + drawFigure(an, walkPose(staticView ? 0.25 : ph, an.db), cam, "", small);
+  if (an.walk) return fl + drawFigure(an, walkPose(staticView ? 0.25 : ph, an.db, an.incline), cam, "", small);
   const k = (1 - Math.cos(ph * Math.PI * 2)) / 2;
   if (staticView) return fl + drawFigure(an, an.A, cam, "ghost", small) + drawFigure(an, an.B, cam, "", small);
   return fl + drawFigure(an, lerpPose(an.A, an.B, k), cam, "", small);
@@ -23229,7 +23235,7 @@ const K=[
   slam_ball: { yaw: -40, hz: 10, period: 3600, /* (v543: 2.6 → 3.6 s) */
     A: pose({ at: [95, 140], t: -4, a: 0, b: 0, u: 172, f: 175, props: [{ ball: [11] }] }),
     B: pose({ at: [95, 140], t: 50, a: 78, b: -32, u: 16, f: 22, props: [{ ball: [11] }] }) },
-  treadmill_walk: { walk: true, period: 2400, yaw: -35, props: [{ treadmill: [56, 154] }] },
+  treadmill_walk: { walk: true, period: 2600, yaw: -35, incline: [7, 5.3], props: [{ treadmill: [56, 154, 7, 5.3] }] }, // (v545: a real incline — the deck tilts 7° (≈12%), the feet land on the slope)
   hack_squat: { yaw: -40, hz: 14, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: pose({ at: [112, 140], t: -20, a: 36, b: 31, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }),
     B: pose({ at: [112, 140], t: -20, a: 88, b: -12, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }) },
