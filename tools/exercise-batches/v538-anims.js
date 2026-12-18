@@ -9,6 +9,7 @@ const K=[
 module.exports = {
   burpee_bench: { yaw:-40, noKneel:true, period:5200, keys:K },
   mclimb_fast: { ...ANIMS.climber, period: 3600 },
+  // (v539: replaced in liftbook.html by a real walking lunge — front leg steps forward, back leg swings through; see the v538 block)
   walk_lunge_db: { ...ANIMS.reverse_lunge_db, alt: true },
   bench_leg_raise: { yaw: -30, ankle: 40, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: { anchor: "hip", at: [100, 100], t: -90, a: 82, b: 82, fd: 82, a2: 82, b2: 82, fd2: 82, u: 90, f: 90, u2: 90, f2: 90, props: [{ box: [34, 107, 72, 5, 14] }, { benchlegs: [34, 112, 72] }] },

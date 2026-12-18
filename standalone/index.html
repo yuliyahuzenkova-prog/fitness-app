@@ -21323,7 +21323,7 @@ function glTechnique(ctx, w, h, an, id, B, tp, still) {
   const lab = tp.lab, hold = lab[0] === lab[1], tm = tp.tm, key = LANG + "|" + lab.join("|") + "|" + JSON.stringify(tm || 0);
   if (box.dataset.k !== key) {
     box.dataset.k = key; delete box.dataset.t0;
-    const breath = (l) => (/slow/i.test(l) ? "Breathe in" : "Breathe out");
+    const breath = (l) => (/slow|^Step forward and lower$|^Lift it overhead$/i.test(l) ? "Breathe in" : "Breathe out"); /* (v539: the walking lunge's way down and the slam ball's lift are breaths in too) */
     const sec = (n) => `${n} ${scanL("s", "с")}`, dn = (i) => (tm && tm.down && i === tp.slow ? sec(tm.down) + " · " : "");
     const rows = hold ? [[tr(lab[0]), lab[0] === "Hold" ? tr("Breathe normally") + " · " + tr("Until the timer ends") : ""]] : [[tr(lab[0]), dn(0) + tr(breath(lab[0]))], [tr(tm && tm.pause >= 3 ? "Hold" : "Pause"), tm && tm.pause >= 3 ? tr("Until the timer ends") : tm && tm.pause ? sec(tm.pause) : ""], [tr(lab[1]), dn(1) + tr(breath(lab[1]))]];
     box.classList.toggle("one", hold);
@@ -23187,7 +23187,13 @@ const K=[
   Object.assign(ANIMS, {
   burpee_bench: { yaw:-40, noKneel:true, period:5200, keys:K },
   mclimb_fast: { ...ANIMS.climber, period: 3600 },
-  walk_lunge_db: { ...ANIMS.reverse_lunge_db, alt: true },
+  // v539: a real walking lunge, not a reverse one: the front leg steps forward (M: knee lifts and reaches), the body sinks; on the way
+  // up (Mup) the back leg swings through to stand. Walked in place — the hip stays over the same spot, like walking on the spot
+  walk_lunge_db: { noKneel: true, yaw: -40, alt: true,
+    A: pose({ at: [110, 140], a: 0, b: 0, a2: 0, b2: 0, fd2: 0, u: 0, f: 0, props: [{ db: "wrist" }] }),
+    M: pose({ at: [135.2, 123.3], t: 2, a: 62, b: -6, fd: -10, a2: -4, b2: -4, fd2: -4, u: 0, f: 0, props: [{ db: "wrist" }] }),
+    Mup: pose({ at: [116.6, 140], t: 2, a: 8, b: 4, fd: 4, a2: 58, b2: -20, fd2: -30, u: 0, f: 0, props: [{ db: "wrist" }] }),
+    B: pose({ at: [134, 140], a: 80, b: -15, t: 5, a2: -12, b2: -95, fd2: -50, u: 0, f: 0, props: [{ db: "wrist" }] }) },
   bench_leg_raise: { yaw: -30, ankle: 40, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: { anchor: "hip", at: [100, 100], t: -90, a: 82, b: 82, fd: 82, a2: 82, b2: 82, fd2: 82, u: 90, f: 90, u2: 90, f2: 90, props: [{ box: [34, 107, 72, 5, 14] }, { benchlegs: [34, 112, 72] }] },
     B: { anchor: "hip", at: [100, 100], t: -90, a: 170, b: 170, fd: 170, a2: 170, b2: 170, fd2: 170, u: 90, f: 90, u2: 90, f2: 90, props: [{ box: [34, 107, 72, 5, 14] }, { benchlegs: [34, 112, 72] }] } },
