@@ -21059,7 +21059,8 @@ function tempoAnim(name, id) {
 }
 function tempo(ph, id) {
   // Jumps bounce continuously (no pauses at the ends): out on the first half, in on the second
-  if (ANIMS[id] && ANIMS[id].jump) { const t = TECH[id], lab = (t && t.lab) || ["", ""]; return { k: (1 - Math.cos(ph * Math.PI * 2)) / 2, seg: ph < .5 ? 0 : 1.5, lab }; }
+  // (v546 flow: the same unbroken in-and-out with no holds or pause — fast mountain climbers, where a stop between the legs read as a jerk)
+  if (ANIMS[id] && (ANIMS[id].jump || ANIMS[id].flow)) { const t = TECH[id], lab = (t && t.lab) || ["", ""]; return { k: (1 - Math.cos(ph * Math.PI * 2)) / 2, seg: ph < .5 ? 0 : 1.5, lab, flow: ANIMS[id].flow ? 1 : 0 }; }
   const t = TECH[id], lab = (t && t.lab) || ["", ""], slowFirst = /slow/i.test(lab[0]), slowSecond = /slow/i.test(lab[1]);
   // Short holds and long, gently accelerating moves read as one smooth, continuous motion
   let a = slowFirst ? .5 : .38, b = slowSecond ? .48 : .36, hold = (1 - a - b) / 2, mid = hold;
@@ -21349,16 +21350,17 @@ function glTechnique(ctx, w, h, an, id, B, tp, still) {
   // What to do right now: the steps of the rep sit in a row under the animation (so they never cover the figure);
   // the text stays put and only the highlight moves along, with a bar filling up as the step goes
   const box = ctx.canvas.closest(".anim3d")?.querySelector(".repsteps"); if (!box) return;
-  const lab = tp.lab, hold = lab[0] === lab[1], tm = tp.tm, key = LANG + "|" + lab.join("|") + "|" + JSON.stringify(tm || 0);
+  const lab = tp.lab, hold = lab[0] === lab[1], tm = tp.tm, key = LANG + "|" + lab.join("|") + "|" + JSON.stringify(tm || 0) + (tp.flow ? "|flow" : "");
   if (box.dataset.k !== key) {
     box.dataset.k = key; delete box.dataset.t0;
     const breath = (l) => (/slow|^Step forward and lower$|^Lift it overhead$/i.test(l) ? "Breathe in" : "Breathe out"); /* (v539: the walking lunge's way down and the slam ball's lift are breaths in too) */
     const sec = (n) => `${n} ${scanL("s", "с")}`, dn = (i) => (tm && tm.down && i === tp.slow ? sec(tm.down) + " · " : "");
     const rows = hold ? [[tr(lab[0]), lab[0] === "Hold" ? tr("Breathe normally") + " · " + tr("Until the timer ends") : ""]] : [[tr(lab[0]), dn(0) + tr(breath(lab[0]))], [tr(tm && tm.pause >= 3 ? "Hold" : "Pause"), tm && tm.pause >= 3 ? tr("Until the timer ends") : tm && tm.pause ? sec(tm.pause) : ""], [tr(lab[1]), dn(1) + tr(breath(lab[1]))]];
+    if (tp.flow && !hold) rows.splice(1, 1); // (v546: a flowing move has no pause step)
     box.classList.toggle("one", hold);
     box.innerHTML = rows.map(([t, b]) => `<div class="rs"><b>${esc(t)}</b>${b ? `<span>${esc(b)}</span>` : ""}<i></i></div>`).join("");
   }
-  const cur = still ? -1 : hold ? 0 : tp.seg === 0 ? 0 : tp.seg === 1 ? 1 : tp.seg === 1.5 ? 2 : -1, now = performance.now();
+  const cur = still ? -1 : hold ? 0 : tp.seg === 0 ? 0 : tp.seg === 1 ? 1 : tp.seg === 1.5 ? (tp.flow ? 1 : 2) : -1, now = performance.now();
   let prog = hold ? 1 : tp.seg === 0 ? tp.k : tp.seg === 1.5 ? 1 - tp.k : 1;
   // (v422) a hold counts its seconds (the bar fills over HOLD_SHOW seconds, then starts again); a timed pause counts down
   const secs = (n) => `${n} ${scanL("s", "с")}`, spanOf = (i) => box.querySelectorAll(".rs")[i]?.querySelector("span");
@@ -23217,7 +23219,7 @@ const K=[
   burpee_bench: { yaw:-40, noKneel:true, period:7000, keys:K }, // (v543: 5.2 → 7 s, it read as rushed)
   // v543: own keys — the knee-in key bent less (knee 104° instead of 130°, which read as a sharp point), foot less hooked; and 2.8 s a side, not 1.8
   mclimb_fast: (() => { const c = ANIMS.climber, S = (a, t, o) => pose({ at: [38, 138], a, b: a - 4, t, u: 0, f: 0, fd: -22, ...o }), K = c.keys.slice();
-    K[2] = S(-59, 72, { a2: -6, b2: -100, fd2: -42 }); K[3] = S(-61, 69, { a2: 46, b2: -58, fd2: -20 }); return { ...c, period: 5600, keys: K, B: K[3] }; })(),
+    K[2] = S(-59, 72, { a2: -6, b2: -100, fd2: -42 }); K[3] = S(-61, 69, { a2: 46, b2: -50, fd2: -20 }); return { ...c, flow: true, period: 5600, keys: K, B: K[3] }; })(),
   // v539: a real walking lunge, not a reverse one: the front leg steps forward (M: knee lifts and reaches), the body sinks; on the way
   // up (Mup) the back leg swings through to stand. Walked in place — the hip stays over the same spot, like walking on the spot
   walk_lunge_db: { noKneel: true, yaw: -40, alt: true, tm: { down: 2.2, pause: .5, up: 2 }, period: 10200, /* (v540: slower, about 5 s a step, so the step can be followed) */
