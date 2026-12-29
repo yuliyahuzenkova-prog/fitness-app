@@ -20716,13 +20716,13 @@ function glProps(props, B, an, p) {
       }
     } else if (k === "cable") rod(L(v[0], v[1]), together || two ? mid : wN, .45, M.cable);
     // (v538) props for the gym-plan batch: a slam ball between the palms, a treadmill under a walk, two battle ropes, a hack-squat sled on the back
-    const palms = () => { let a = V3(B.arms[0][1][2]), b2 = V3(B.arms[1][1][2]);
-      if (isMeshStyle() && PRO.group && PRO.group.visible && PRO.by && PRO.by.LeftHandMiddle1) { const hp = (n) => new T.Vector3().setFromMatrixPosition(PRO.by[n].matrixWorld); a = hp("LeftHandMiddle1"); b2 = hp("RightHandMiddle1"); }
+    const palms = (mid) => { let a = V3(B.arms[0][1][2]), b2 = V3(B.arms[1][1][2]);
+      if (isMeshStyle() && PRO.group && PRO.group.visible && PRO.by && PRO.by.LeftHandMiddle1) { PRO.group.updateMatrixWorld(true); /* (v551: this frame's hands, not the last frame's) */ const hp = (n) => new T.Vector3().setFromMatrixPosition(PRO.by[n].matrixWorld); a = hp("LeftHandMiddle1"); b2 = hp("RightHandMiddle1"); if (mid) { a.lerp(hp("LeftHand"), .45); b2.lerp(hp("RightHand"), .45); } } // (mid: the palm's centre, where a ball held between the hands sits)
       return [a, b2]; };
     const X1 = new T.Vector3(1, 0, 0), Y1 = new T.Vector3(0, 1, 0), Z1 = new T.Vector3(0, 0, 1);
     if (k === "ball") { // [radius]: the ball sits between the two palms, touching both
       // v550: one fixed size (it used to swell to fill whatever gap the hands left), and never below the floor: at the bottom it rests on it
-      const [a, b2] = palms(), c = a.clone().add(b2).multiplyScalar(.5), r = v[0] || 10, fy = L(0, 140).y + r; if (c.y < fy) c.y = fy;
+      const [a, b2] = palms(1), c = a.clone().add(b2).multiplyScalar(.5), r = v[0] || 10, fy = L(0, 140).y + r; if (c.y < fy) c.y = fy;
       GL.ballMat = GL.ballMat || new T.MeshStandardMaterial({ color: 0x2b2e34, roughness: .75, metalness: 0 });
       const m = glMesh("sph", g.sph, GL.ballMat); m.castShadow = true; glPlace(m, c, X1, Y1, Z1, r, r, r);
     }
@@ -23239,9 +23239,12 @@ const K = [
   mach_crunch: { yaw: -40, noKneel: true, closeGrip: true, hz: 6, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: { anchor: "hip", at: [85, 111], t: -4, a: 90, b: 0, fd: 0, u: -2, f: 136, props: [{ box: [62, 117, 40, 23, 16] }, { slab: [64, 116, 58, 70, 5, 34] }, { sidecable: [78, 52, 44] }] },
     B: { anchor: "hip", at: [85, 111], t: 38, c: 16, h: 20, a: 90, b: 0, fd: 0, u: -20, f: 112, props: [{ box: [62, 117, 40, 23, 16] }, { slab: [64, 116, 58, 70, 5, 34] }, { sidecable: [78, 52, 44] }] } },
-  slam_ball: { yaw: -40, hz: 13.5, closeGrip: true, palmIn: true, period: 3600, /* (v543: 2.6 → 3.6 s) */
-    A: pose({ at: [95, 140], t: -4, a: 0, b: 0, u: 172, f: 175, props: [{ ball: [11.5] }] }),
-    B: pose({ at: [95, 140], t: 38, a: 96, b: -40, u: 34, f: 38, props: [{ ball: [11.5] }] }) }, // (v550: a deep squat, the palms on the sides of the ball on the floor — before, the hands hung above it)
+  slam_ball: { yaw: -40, hz: 13.5, closeGrip: true, palmIn: true, period: 4600, /* (v543: 2.6 → 3.6 s; v551: 4.6 s, the path is longer with the chest key) */
+    // v551: three keys — overhead, the ball in front of the chest with the elbows bent (the path a real slam takes), the squat at the floor;
+    // with only two keys the straight arms swung the ball through a wide arc far in front of the body and the arms whipped round
+    keys: [pose({ at: [95, 140], t: -4, a: 0, b: 0, u: 164, f: 178, props: [{ ball: [11.5] }] }), // (soft elbows overhead: straight arms left the elbow's bend plane undefined and the upper arm spun as it bent)
+      pose({ at: [95, 140], t: 14, a: 30, b: -24, u: 90, f: 130, props: [{ ball: [11.5] }] }),
+      pose({ at: [95, 140], t: 38, a: 96, b: -40, u: 34, f: 38, props: [{ ball: [11.5] }] })] }, // (v550: palms on the ball's sides at the floor)
   treadmill_walk: { walk: true, period: 2600, yaw: -35, incline: [7, 5.3], props: [{ treadmill: [56, 154, 7, 5.3] }] }, // (v545: a real incline — the deck tilts 7° (≈12%), the feet land on the slope)
   hack_squat: { yaw: -40, hz: 14, tm: { up: 1.6, down: 2.4 }, period: 5200,
     A: pose({ at: [112, 140], t: -20, a: 36, b: 31, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }),
