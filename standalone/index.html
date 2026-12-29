@@ -17861,6 +17861,18 @@ function lift(j, an, p) {
     const S = arm[0], h = rad(p.armH), bd = rad(p.armBend ?? 12), dir = (t) => v3.norm(v3.add(v3.mul(fwd, Math.cos(t)), v3.mul(lat, sd * Math.sin(t)))), drop = [0, (p.armDrop || 0), 0];
     const E = v3.add(v3.add(S, v3.mul(dir(h), SEG.upper)), v3.mul(drop, SEG.upper / 23)); arm[1] = E; arm[2] = v3.add(E, v3.mul(dir(h - bd), SEG.fore));
   }
+  // v552 armYaw — a diagonal chop (woodchop): both hands swing round the spine together, + towards the near side (degrees).
+  // Each hand's target turns about the vertical through the middle of the shoulders, then the elbow is solved again from its own shoulder with the
+  // arm's own lengths (turning each arm about its own shoulder would pull hands held together apart)
+  let yawFix = null; if (!frontal && p && p.armYaw) { yawFix = []; const th = rad(p.armYaw), ax = [0, 1, 0], pv = v3.mul(v3.add(armN[0], armF[0]), .5),
+      rot = (q) => { const v = v3.sub(q, pv), c = Math.cos(th), sn = Math.sin(th); return v3.add(pv, v3.add(v3.add(v3.mul(v, c), v3.mul(v3.cross(ax, v), sn)), v3.mul(ax, v3.dot(ax, v) * (1 - c)))); };
+    const fo = (q0, q1) => { const d = v3.sub(q1, q0), n = Math.hypot(d[0], d[1]) || 1; return v3.sub(rot([d[1] / n, -d[0] / n, 0].map((v, i) => v + pv[i])), pv); }; // (the sketch arm's front, turned with the chop)
+    for (const [arm, sd] of [[armN, 1], [armF, -1]]) { const S = arm[0], a = v3.len(v3.sub(arm[1], S)), b = v3.len(v3.sub(arm[2], arm[1])), fU0 = fo(S, arm[1]), fF0 = fo(arm[1], arm[2]); let W = rot(arm[2]);
+      const R = a + b - .05, Dt = v3.len(v3.sub(W, S)), D = Dt < R * .85 ? Dt : R * .85 + R * .15 * Math.tanh((Dt - R * .85) / (R * .15)), d = v3.norm(v3.sub(W, S)); // (a soft reach limit: a hard one snapped the elbow from straight to bent) W = v3.add(S, v3.mul(d, D));
+      const x = (a * a - b * b + D * D) / (2 * D), y = Math.sqrt(Math.max(0, a * a - x * x)); let pe = v3.add([0, 1, 0], v3.mul(lat, sd * .6)); pe = v3.norm(v3.sub(pe, v3.mul(d, v3.dot(pe, d)))); // (the elbows point down and a little out, as in any chop — the turned sketch elbow flipped behind the far arm)
+      arm[1] = v3.add(S, v3.add(v3.mul(d, x), v3.mul(pe, y))); arm[2] = W;
+      const orth = (f, q0, q1) => { const u = v3.norm(v3.sub(q1, q0)); return v3.norm(v3.sub(f, v3.mul(u, v3.dot(f, u)))); };
+      yawFix.push([S, orth(fU0, S, arm[1])], [arm[1], orth(fF0, arm[1], arm[2])]); } } // (each arm bone's front: the sketch's own, turned — worked out from the turned segment in x–y alone, it flipped as the arm crossed the body)
   // Poses drawn facing the viewer (side plank): the feet point the way the chest faces, stacked on their outer edges,
   // not along the drawing as if pointed
   // Side plank (chrome figures): the legs lie stacked, the top leg resting on the bottom one, knees together and one foot on the other,
@@ -17888,7 +17900,7 @@ function lift(j, an, p) {
     let th = rad(Math.abs(p.abd2)); if (rot(legF[1], th)[2] > legF[1][2]) th = -th; if (p.abd2 < 0) th = -th; // (negative: the top leg comes down to rest on the bottom one)
     for (let i = 1; i < 4; i++) legF[i] = rot(legF[i], th);
   }
-  let B = { hip, sh, up, fwd, lat, neck: L(j.neck), head: L(j.head), legs: [[1, legN], [-1, legF]], arms: [[1, armN], [-1, armF]], nfOf, nfFront: !!frontal };
+  let B = { hip, sh, up, fwd, lat, neck: L(j.neck), head: L(j.head), legs: [[1, legN], [-1, legF]], arms: [[1, armN], [-1, armF]], nfOf, nfFront: !!frontal }; if (yawFix) B.nfFix = new Map(yawFix);
   // Arms that move out to the sides (lat pulldown): the side view can't show that, so the arms are set in the body's
   // frontal plane from fu/ff (angles from straight down, outwards) and fx (how far in front of the shoulders the hands are).
   // Halfway through a rep the elbows are out at shoulder height with the forearms upright, not swung forwards.
@@ -23266,8 +23278,9 @@ const K = [
     A: pose({ at: [112, 140], t: -20, a: 36, b: 31, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }),
     B: pose({ at: [112, 140], t: -20, a: 88, b: -12, u: 20, f: 160, props: [{ hacksled: [100, 132] }] }) },
   woodchop: { yaw: -45, hz: 1.5, closeGrip: true, palmIn: true, period: 4400,
-    A: pose({ at: [95, 140], t: 2, a: 8, b: -8, u: 150, f: 156, props: [{ sidecable: [122, 22, 64] }] }),
-    B: pose({ at: [95, 140], t: 22, a: 34, b: -26, u: 28, f: 30, props: [{ sidecable: [122, 22, 64] }] }) },
+    // v552: a real chop — from high by the shoulder on the column's side, diagonally down and across to the far hip (armYaw), the cable in front of the chest
+    A: pose({ at: [95, 140], t: 2, a: 8, b: -8, u: 140, f: 150, armYaw: -48, props: [{ sidecable: [112, 18, 70] }] }),
+    B: pose({ at: [95, 140], t: 22, a: 34, b: -26, u: 30, f: 40, armYaw: 40, props: [{ sidecable: [112, 18, 70] }] }) },
   battle_ropes: { yaw: -40, hz: 12, palmIn: true, period: 1400, /* (v543: 0.9 → 1.4 s a wave pair) */ // (v548: fists round the rope ends, thumbs up; both hands in front of the hips, one up to chest height, one down, in turn)
     A: pose({ at: [95, 140], t: 22, a: 42, b: -30, u: 34, f: 76, u2: 12, f2: 52, props: [{ ropes: [250] }] }),
     B: pose({ at: [95, 140], t: 22, a: 42, b: -30, u: 12, f: 52, u2: 34, f2: 76, props: [{ ropes: [250] }] }) },
